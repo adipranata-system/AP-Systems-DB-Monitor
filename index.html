@@ -108,10 +108,12 @@
           </p>
         </div>
 
+        <div id="login-error" class="hidden rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700"></div>
+
         <button
           type="submit"
           id="btn-login"
-          class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm py-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2"
+          class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:opacity-60 disabled:pointer-events-none text-white font-semibold text-sm py-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2"
         >
           <span>Masuk ke DB Monitor</span>
         </button>
@@ -1143,17 +1145,56 @@
       inp.type = inp.type === 'password' ? 'text' : 'password';
     });
 
+    async function verifySecretKey(key) {
+      const res = await fetch(`${API_URL}/api/auth/verify`, {
+        method: 'GET',
+        headers: { 'X-API-Key': key },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        throw new Error('SECRET_KEY salah atau tidak valid.');
+      }
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `Gagal verifikasi (HTTP ${res.status})`);
+      }
+      return true;
+    }
+
+    function setLoginBusy(isBusy) {
+      const btn = document.getElementById('btn-login');
+      btn.disabled = isBusy;
+      btn.querySelector('span').textContent = isBusy ? 'Memverifikasi...' : 'Masuk ke DB Monitor';
+    }
+
+    function showLoginError(message) {
+      const errBox = document.getElementById('login-error');
+      if (!message) {
+        errBox.textContent = '';
+        errBox.classList.add('hidden');
+        return;
+      }
+      errBox.textContent = message;
+      errBox.classList.remove('hidden');
+    }
+
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const key = document.getElementById('input-secret-key').value.trim();
       if (!key) return;
-      state.secretKey = key;
-      sessionStorage.setItem(STORAGE_KEY_SECRET, key);
+
+      showLoginError('');
+      setLoginBusy(true);
       try {
-        await apiFetch('/api/health');
+        await verifySecretKey(key);
+        state.secretKey = key;
+        sessionStorage.setItem(STORAGE_KEY_SECRET, key);
         showApp();
       } catch (err) {
-        showToast(`Gagal terhubung ke API: ${err.message}`, 'error');
+        sessionStorage.removeItem(STORAGE_KEY_SECRET);
+        state.secretKey = '';
+        showLoginError(err.message || 'SECRET_KEY salah atau tidak valid.');
+      } finally {
+        setLoginBusy(false);
       }
     });
 
@@ -1284,9 +1325,20 @@
       applyTheme(next);
     });
 
-    if (state.secretKey) {
-      showApp();
-    }
+    (async function restoreSession() {
+      if (!state.secretKey) return;
+      setLoginBusy(true);
+      try {
+        await verifySecretKey(state.secretKey);
+        showApp();
+      } catch (err) {
+        sessionStorage.removeItem(STORAGE_KEY_SECRET);
+        state.secretKey = '';
+        showLoginError(err.message || 'SECRET_KEY salah atau tidak valid.');
+      } finally {
+        setLoginBusy(false);
+      }
+    })();
   </script>
 </body>
 </html>
