@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
@@ -24,6 +25,34 @@
     .table-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
     .table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     .table-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Dark Mode Overrides untuk elemen statis & dinamis */
+    html.dark body { background-color: #0b1120; color: #e2e8f0; }
+    html.dark .table-scroll::-webkit-scrollbar-track { background: #1e293b; }
+    html.dark .table-scroll::-webkit-scrollbar-thumb { background: #475569; }
+    html.dark .table-scroll::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    html.dark .bg-white { background-color: #111827 !important; }
+    html.dark .bg-slate-50 { background-color: #0f172a !important; }
+    html.dark .bg-slate-100 { background-color: #1e293b !important; }
+    html.dark .border-slate-200 { border-color: #1f2937 !important; }
+    html.dark .border-slate-100 { border-color: #1e293b !important; }
+    html.dark .border-slate-300 { border-color: #334155 !important; }
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1e293b !important; }
+    html.dark .text-slate-900 { color: #f8fafc !important; }
+    html.dark .text-slate-800 { color: #e2e8f0 !important; }
+    html.dark .text-slate-700 { color: #cbd5e1 !important; }
+    html.dark .text-slate-600 { color: #94a3b8 !important; }
+    html.dark .text-slate-500 { color: #94a3b8 !important; }
+    html.dark input:not([type="checkbox"]), html.dark select {
+      background-color: #0f172a !important;
+      color: #f1f5f9 !important;
+      border-color: #334155 !important;
+    }
+    html.dark .hover\:bg-slate-50:hover { background-color: #1e293b !important; }
+    html.dark .hover\:bg-slate-100:hover { background-color: #1e293b !important; }
+    html.dark .bg-blue-50 { background-color: rgba(37, 99, 235, 0.18) !important; }
+    html.dark .text-blue-700 { color: #60a5fa !important; }
+    html.dark .bg-rose-50\/50 { background-color: rgba(225, 29, 72, 0.12) !important; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
@@ -106,6 +135,22 @@
         </div>
 
         <div class="flex items-center gap-2">
+          <button
+            id="btn-theme-toggle"
+            type="button"
+            class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5"
+            title="Ganti Mode Terang / Gelap"
+          >
+            <svg id="icon-sun" class="hidden w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5"></circle>
+              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+            </svg>
+            <svg id="icon-moon" class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span id="label-theme" class="hidden sm:inline">Gelap</span>
+          </button>
+
           <button
             id="btn-invalidate-cache"
             class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition flex items-center gap-1.5"
@@ -1202,6 +1247,41 @@
       const btn = e.target.closest('button[data-action]');
       if (!btn) return;
       handleRowAction(btn.dataset.action, parseInt(btn.dataset.idx, 10));
+    });
+
+    // =========================================================================
+    // Theme (Light / Dark Mode)
+    // =========================================================================
+    const STORAGE_KEY_THEME = 'ap_systems_theme';
+
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const sun = document.getElementById('icon-sun');
+      const moon = document.getElementById('icon-moon');
+      const label = document.getElementById('label-theme');
+      if (sun && moon && label) {
+        sun.classList.toggle('hidden', !isDark);
+        moon.classList.toggle('hidden', isDark);
+        label.textContent = isDark ? 'Terang' : 'Gelap';
+      }
+    }
+
+    (function initTheme() {
+      const saved = localStorage.getItem(STORAGE_KEY_THEME);
+      if (saved === 'dark' || saved === 'light') {
+        applyTheme(saved);
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        applyTheme('dark');
+      } else {
+        applyTheme('light');
+      }
+    })();
+
+    document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+      const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+      localStorage.setItem(STORAGE_KEY_THEME, next);
+      applyTheme(next);
     });
 
     if (state.secretKey) {
