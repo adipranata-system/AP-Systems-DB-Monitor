@@ -4,9 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AP Systems — DB Monitor</title>
-  <!-- Load Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Load Google Font: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -22,35 +20,22 @@
     };
   </script>
   <style>
-    /* Custom thin scrollbar for table containers */
-    .table-scroll::-webkit-scrollbar {
-      height: 8px;
-      width: 8px;
-    }
-    .table-scroll::-webkit-scrollbar-track {
-      background: #f1f5f9;
-      border-radius: 9999px;
-    }
-    .table-scroll::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
-    .table-scroll::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
-    }
+    .table-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
+    .table-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .table-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
-  <!-- Toast Notification Container -->
+  <!-- Toast Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
-  <!-- Login / Auth Overlay (SECRET_KEY never hardcoded) -->
+  <!-- Login Overlay (Tanpa Input URL, SECRET_KEY tidak pernah di-hardcode) -->
   <div id="login-screen" class="fixed inset-0 z-40 bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-8 border border-slate-200">
       <div class="flex items-center gap-3 mb-6">
         <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/20">
-          <!-- Database Icon SVG -->
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
             <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
@@ -65,110 +50,77 @@
 
       <form id="login-form" class="space-y-4">
         <div>
-          <label for="input-api-url" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-            Cloudflare Worker URL
-          </label>
-          <input
-            type="url"
-            id="input-api-url"
-            value="https://ap-systems-api.adie-p-bjm.workers.dev"
-            required
-            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
-          />
-        </div>
-
-        <div>
           <label for="input-secret-key" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-            Admin SECRET_KEY
+            Admin Secret Key
           </label>
           <div class="relative">
             <input
               type="password"
               id="input-secret-key"
-              placeholder="Masukkan SECRET_KEY Cloudflare Anda..."
+              placeholder="Masukkan SECRET_KEY..."
               required
-              autocomplete="off"
-              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-11 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+              autocomplete="current-password"
+              class="w-full rounded-xl border border-slate-300 pl-3.5 pr-10 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
             />
             <button
               type="button"
-              id="toggle-secret-btn"
-              aria-label="Tampilkan SECRET_KEY"
-              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-600 rounded-lg"
+              id="btn-toggle-login-key"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+              title="Lihat / Sembunyikan"
             >
-              <svg id="eye-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                 <circle cx="12" cy="12" r="3"></circle>
               </svg>
             </button>
           </div>
           <p class="mt-1.5 text-[11px] text-slate-500">
-            Disimpan hanya di memori sesi tab ini (<code class="bg-slate-100 px-1 rounded">sessionStorage</code>) dan tidak pernah di-hardcode.
+            Disimpan sementara di <code class="bg-slate-100 px-1 rounded">sessionStorage</code> browser Anda.
           </p>
         </div>
 
         <button
           type="submit"
-          id="login-submit-btn"
-          class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2"
+          id="btn-login"
+          class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm py-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-2"
         >
           <span>Masuk ke DB Monitor</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M5 12h14M12 5l7 7-7 7"></path>
-          </svg>
         </button>
       </form>
     </div>
   </div>
 
-  <!-- Main Application Shell -->
+  <!-- App Shell -->
   <div id="app-shell" class="hidden flex-1 flex flex-col">
-    <!-- Top Header -->
+    <!-- Top Navbar -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
-              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
-              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
-            </svg>
+          <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-sm">
+            AP
           </div>
           <div>
-            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">AP Systems DB Monitor</h1>
-            <div class="flex items-center gap-2 text-xs text-slate-500">
-              <span id="status-dot" class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span id="header-api-host" class="truncate max-w-[180px] sm:max-w-xs">ap-systems-api</span>
-            </div>
+            <div class="text-sm font-bold text-slate-900 leading-none">AP Systems DB Monitor</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Neon PostgreSQL &middot; Cloudflare Workers + KV</div>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            id="btn-health-check"
-            class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition flex items-center gap-1.5"
-            title="Cek status Worker (tanpa membangunkan Neon)"
-          >
-            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
-            </svg>
-            <span>Cek Worker</span>
-          </button>
-
+        <div class="flex items-center gap-2">
           <button
             id="btn-invalidate-cache"
-            class="px-3 py-2 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-800 transition flex items-center gap-1.5"
+            class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition flex items-center gap-1.5"
             title="Hapus cache KV master:*"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              <path d="M23 4v6h-6M1 20v-6h6"></path>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
             </svg>
-            <span>Reset Cache KV</span>
+            <span class="hidden sm:inline">Clear KV Cache</span>
           </button>
 
           <button
             id="btn-logout"
-            class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-xs font-semibold text-slate-600 transition"
+            class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition"
           >
             Keluar
           </button>
@@ -176,284 +128,464 @@
       </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex-1 flex flex-col gap-5">
-      <!-- Schema & Table Selector Card -->
-      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4 items-end">
-          <!-- Schema Select -->
-          <div class="md:col-span-3">
-            <label for="select-schema" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Schema</label>
-            <select
-              id="select-schema"
-              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="shared">shared</option>
-              <option value="stock_card">stock_card</option>
-              <option value="mps">mps</option>
-              <option value="log_dispense">log_dispense</option>
-            </select>
-          </div>
+    <!-- Main Layout -->
+    <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 flex-1 flex flex-col lg:flex-row gap-5">
+      <!-- Sidebar Schema & Tabel -->
+      <aside class="w-full lg:w-64 shrink-0">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-4">
+          <div id="sidebar-nav" class="space-y-4"></div>
+        </div>
+      </aside>
 
-          <!-- Table Select -->
-          <div class="md:col-span-3">
-            <label for="select-table" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Tabel / View</label>
-            <select
-              id="select-table"
-              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            ></select>
-          </div>
+      <!-- Content Area -->
+      <main class="flex-1 min-w-0 flex flex-col gap-4">
+        <!-- Header & Toolbar -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 id="table-title" class="text-lg font-bold text-slate-900">-</h2>
+                <span id="table-mode-badge" class="hidden px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                  Input Harian (Read-only)
+                </span>
+              </div>
+              <p id="table-subtitle" class="text-xs text-slate-500 mt-0.5">-</p>
+            </div>
 
-          <!-- Site Code Filter -->
-          <div class="md:col-span-2">
-            <label for="select-site" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Site</label>
-            <select
-              id="select-site"
-              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Semua Site</option>
-              <option value="TNPN">TNPN</option>
-              <option value="TTLP">TTLP</option>
-            </select>
-          </div>
-
-          <!-- Search Input -->
-          <div class="md:col-span-4">
-            <label for="input-search" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Pencarian</label>
-            <div class="flex gap-2">
-              <input
-                type="text"
-                id="input-search"
-                placeholder="Cari unit, part number, dokumen..."
-                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
+            <div class="flex items-center gap-2">
               <button
-                id="btn-load-data"
-                class="shrink-0 bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition shadow-sm"
+                id="btn-add-row"
+                class="hidden px-3.5 py-2 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition flex items-center gap-1.5"
               >
-                Muat
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M12 5v14M5 12h14"></path>
+                </svg>
+                <span>Tambah Data</span>
+              </button>
+              <button
+                id="btn-refresh"
+                class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 transition flex items-center gap-1.5"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M23 4v6h-6M1 20v-6h6"></path>
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                </svg>
+                <span>Muat Ulang</span>
               </button>
             </div>
           </div>
-        </div>
 
-        <!-- Secondary Filter Row -->
-        <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-4">
-            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                id="check-include-deleted"
-                class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-              />
-              <span>Tampilkan data terhapus (<code class="bg-slate-100 px-1 rounded">is_deleted</code>)</span>
-            </label>
-
-            <div class="flex items-center gap-2 text-xs font-medium text-slate-600">
-              <label for="select-limit">Baris/hal:</label>
-              <select
-                id="select-limit"
-                class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800"
-              >
-                <option value="25">25</option>
-                <option value="50" selected>50</option>
-                <option value="100">100</option>
-                <option value="200">200</option>
+          <!-- Filter Bar -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-2 border-t border-slate-100">
+            <div class="md:col-span-3">
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Site</label>
+              <select id="filter-site" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">Semua Site</option>
+                <option value="TNPN">TNPN</option>
+                <option value="TTLP">TTLP</option>
+                <option value="SKHQ">SKHQ</option>
               </select>
+            </div>
+
+            <div class="md:col-span-5">
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Cari Teks</label>
+              <div class="relative">
+                <input
+                  type="text"
+                  id="filter-search"
+                  placeholder="Ketik kata kunci lalu tekan Enter..."
+                  class="w-full rounded-xl border border-slate-300 pl-3 pr-8 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <button id="btn-search" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-600 p-1">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path d="m21 21-4.35-4.35"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Baris / Hal</label>
+              <select id="filter-limit" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="50" selected>50 baris</option>
+                <option value="100">100 baris</option>
+                <option value="200">200 baris</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-2 flex items-end pb-1">
+              <label id="wrap-include-deleted" class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+                <input type="checkbox" id="filter-deleted" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                <span>Tampilkan Terhapus</span>
+              </label>
             </div>
           </div>
 
-          <div id="table-meta" class="text-xs font-medium text-slate-500">
-            Siap memuat data
+          <!-- Smart Date Filter Bar (otomatis tersembunyi untuk tabel master tanpa tanggal) -->
+          <div id="date-filter-bar" class="hidden pt-3 border-t border-slate-100 flex flex-wrap items-center gap-3">
+            <span class="text-[11px] font-semibold text-slate-500 uppercase">Filter Tanggal:</span>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1">
+              <button type="button" data-date-mode="last7" class="date-mode-btn px-3 py-1 text-xs font-semibold rounded-lg transition">
+                7 Hari Terakhir
+              </button>
+              <button type="button" data-date-mode="month" class="date-mode-btn px-3 py-1 text-xs font-semibold rounded-lg transition">
+                Tahun &amp; Bulan
+              </button>
+              <button type="button" data-date-mode="all" class="date-mode-btn px-3 py-1 text-xs font-semibold rounded-lg transition">
+                Semua Data
+              </button>
+            </div>
+
+            <div id="date-month-controls" class="hidden flex items-center gap-2">
+              <select id="filter-year" class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs bg-white"></select>
+              <select id="filter-month" class="rounded-lg border border-slate-300 px-2.5 py-1 text-xs bg-white">
+                <option value="">Semua Bulan</option>
+                <option value="1">Januari</option>
+                <option value="2">Februari</option>
+                <option value="3">Maret</option>
+                <option value="4">April</option>
+                <option value="5">Mei</option>
+                <option value="6">Juni</option>
+                <option value="7">Juli</option>
+                <option value="8">Agustus</option>
+                <option value="9">September</option>
+                <option value="10">Oktober</option>
+                <option value="11">November</option>
+                <option value="12">Desember</option>
+              </select>
+            </div>
+
+            <span id="date-filter-info" class="text-[11px] text-slate-500 ml-auto"></span>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Data Table Card -->
-      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
-        <!-- Loading / Empty / Error Banner -->
-        <div id="table-state" class="hidden p-10 text-center text-sm text-slate-500"></div>
-
-        <!-- Responsive Table Container -->
-        <div id="table-wrapper" class="overflow-x-auto table-scroll">
-          <table class="min-w-full divide-y divide-slate-200 text-left">
-            <thead id="table-head" class="bg-slate-50 sticky top-0"></thead>
-            <tbody id="table-body" class="divide-y divide-slate-100 bg-white text-sm"></tbody>
-          </table>
-        </div>
-
-        <!-- Pagination Footer -->
-        <div class="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div id="pagination-info" class="text-xs text-slate-600 font-medium">
-            Menampilkan 0 baris
+        <!-- Data Table Card -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="table-scroll overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead id="table-head" class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600 uppercase tracking-wider"></thead>
+              <tbody id="table-body" class="divide-y divide-slate-100 text-xs text-slate-700"></tbody>
+            </table>
           </div>
-          <div class="flex items-center gap-2">
-            <button
-              id="btn-prev"
-              disabled
-              class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
-            >
-              &larr; Sebelumnya
-            </button>
-            <span id="page-indicator" class="text-xs font-semibold text-slate-700 px-2">Hal 1</span>
-            <button
-              id="btn-next"
-              disabled
-              class="px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
-            >
-              Berikutnya &rarr;
-            </button>
+
+          <!-- Pagination Footer -->
+          <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+            <div id="pagination-info">Memuat...</div>
+            <div class="flex items-center gap-2">
+              <button id="btn-prev" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none font-medium">
+                &larr; Sebelumnya
+              </button>
+              <button id="btn-next" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none font-medium">
+                Berikutnya &rarr;
+              </button>
+            </div>
           </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 text-center text-xs text-slate-400">
-      AP Systems DB Monitor &middot; Cloudflare Workers + KV &rarr; Neon PostgreSQL (Free Tier Safe)
-    </footer>
-  </div>
-
-  <!-- Inline Edit Modal -->
-  <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col border border-slate-200">
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-        <div>
-          <h2 class="text-base font-bold text-slate-900">Edit Baris Data</h2>
-          <p id="edit-modal-subtitle" class="text-xs text-slate-500 mt-0.5"></p>
-        </div>
-        <button id="edit-modal-close" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M18 6L6 18M6 6l12 12"></path>
-          </svg>
-        </button>
-      </div>
-      <form id="edit-form" class="overflow-y-auto p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1"></form>
-      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 rounded-b-2xl flex items-center justify-end gap-2">
-        <button
-          type="button"
-          id="edit-cancel-btn"
-          class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
-        >
-          Batal
-        </button>
-        <button
-          type="submit"
-          form="edit-form"
-          id="edit-save-btn"
-          class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-sm font-semibold text-white transition shadow-sm"
-        >
-          Simpan Perubahan
-        </button>
-      </div>
+        </section>
+      </main>
     </div>
   </div>
 
-  <!-- Custom Confirm Delete Modal (No browser confirm/alert) -->
-  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
-      <div class="flex items-start gap-3 mb-4">
-        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+  <!-- Modal Tambah / Edit Data -->
+  <div id="crud-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col border border-slate-200">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="modal-title" class="text-base font-bold text-slate-900">Edit Data</h3>
+        <button id="btn-close-modal" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            <path d="M18 6 6 18M6 6l12 12"></path>
           </svg>
-        </div>
-        <div>
-          <h3 id="confirm-title" class="text-base font-bold text-slate-900">Konfirmasi Hapus</h3>
-          <p id="confirm-message" class="text-sm text-slate-600 mt-1"></p>
-        </div>
-      </div>
-      <div class="flex items-center justify-end gap-2 mt-6">
-        <button
-          id="confirm-cancel-btn"
-          class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
-        >
-          Batal
-        </button>
-        <button
-          id="confirm-ok-btn"
-          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-sm font-semibold text-white transition shadow-sm"
-        >
-          Ya, Soft Delete
         </button>
       </div>
+      <form id="crud-form" class="p-6 overflow-y-auto space-y-4">
+        <div id="modal-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        <div id="modal-user-special" class="hidden space-y-4 pt-2 border-t border-slate-100"></div>
+        <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-2">
+          <button type="button" id="btn-cancel-modal" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50">
+            Batal
+          </button>
+          <button type="submit" id="btn-save-modal" class="px-4 py-2 text-xs font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-sm">
+            Simpan
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
   <script>
-    /**
-     * AP Systems DB Monitor — Client Logic
-     * Connects to Cloudflare Worker API Gateway using X-API-Key stored in sessionStorage.
-     */
-    const SCHEMA_TABLES = {
-      shared: [
-        { value: 'master_equipment', label: 'master_equipment', pk: 'unit_id' },
-        { value: 'users', label: 'users', pk: 'id' },
-      ],
-      stock_card: [
-        { value: 'incoming_tx', label: 'incoming_tx', pk: 'id' },
-        { value: 'outgoing_tx', label: 'outgoing_tx', pk: 'id' },
-        { value: 'stock_balances', label: 'stock_balances', pk: 'part_number' },
-        { value: 'old_core_items', label: 'old_core_items', pk: 'id' },
-        { value: 'critical_parts', label: 'critical_parts', pk: 'id' },
-        { value: 'part_categories', label: 'part_categories', pk: 'part_number' },
-        { value: 'system_config', label: 'system_config', pk: 'site_code' },
-      ],
-      mps: [
-        { value: 'v_current_unit_status', label: 'v_current_unit_status (View)', pk: 'unit_id', readOnly: true },
-      ],
-      log_dispense: [
-        { value: 'items', label: 'items', pk: 'id' },
-        { value: 'storages', label: 'storages', pk: 'id' },
-        { value: 'suppliers', label: 'suppliers', pk: 'id' },
-      ],
-    };
+    // =========================================================================
+    // KONFIGURASI TETAP (SECRET_KEY tidak pernah di-hardcode di sini)
+    // =========================================================================
+    const API_URL = 'https://ap-systems-api.adie-p-bjm.workers.dev';
+    const STORAGE_KEY_SECRET = 'ap_systems_secret_key';
 
-    const READONLY_COLUMNS = new Set(['id', 'created_at', 'updated_at']);
+    // Definisi schema & tabel sesuai struktur aktual di Neon PostgreSQL
+    const SCHEMA_GROUPS = [
+      {
+        schema: 'shared',
+        label: 'Shared Master',
+        tables: [
+          {
+            table: 'master_equipment',
+            label: 'Master Equipment',
+            pk: 'unit_id',
+            hasSiteCode: true,
+            hasIsDeleted: true,
+            readOnly: false,
+            dateCol: null,
+            creatableCols: ['unit_id', 'category', 'brand', 'model', 'serial_number', 'unit_class', 'description', 'site_code', 'manufacturing_year'],
+            editableCols: ['category', 'brand', 'model', 'serial_number', 'unit_class', 'description', 'site_code', 'manufacturing_year'],
+          },
+          {
+            table: 'users',
+            label: 'Users & Akses',
+            pk: 'id',
+            hasSiteCode: false,
+            hasIsDeleted: true,
+            readOnly: false,
+            isUsersTable: true,
+            dateCol: null,
+            creatableCols: ['username', 'nama_petugas', 'site_tugas'],
+            editableCols: ['username', 'nama_petugas', 'site_tugas'],
+          },
+        ],
+      },
+      {
+        schema: 'stock_card',
+        label: 'Digital Stock Card',
+        tables: [
+          {
+            table: 'part_categories',
+            label: 'Part Categories',
+            pk: 'part_number',
+            hasSiteCode: false,
+            hasIsDeleted: true,
+            readOnly: false,
+            dateCol: null,
+            creatableCols: ['part_number', 'deskripsi', 'category', 'odoo_category', 'unit_cost'],
+            editableCols: ['deskripsi', 'category', 'odoo_category', 'unit_cost'],
+          },
+          {
+            table: 'critical_parts',
+            label: 'Critical Parts',
+            pk: 'id',
+            hasSiteCode: true,
+            hasIsDeleted: true,
+            readOnly: false,
+            dateCol: null,
+            creatableCols: ['kategori', 'part_number', 'label_laporan', 'aplikasi_unit', 'satuan', 'site_code', 'status'],
+            editableCols: ['kategori', 'part_number', 'label_laporan', 'aplikasi_unit', 'satuan', 'site_code', 'status'],
+          },
+          {
+            table: 'stock_balances',
+            label: 'Stock Balances',
+            pk: 'site_code,part_number',
+            compositePk: ['site_code', 'part_number'],
+            hasSiteCode: true,
+            hasIsDeleted: true,
+            readOnly: false,
+            dateCol: null,
+            creatableCols: ['site_code', 'part_number', 'deskripsi', 'uom', 'bin_loc', 'beginning_stock', 'incoming_qty', 'outgoing_qty', 'stock_balance'],
+            editableCols: ['deskripsi', 'uom', 'bin_loc', 'beginning_stock', 'incoming_qty', 'outgoing_qty', 'stock_balance'],
+          },
+          {
+            table: 'system_config',
+            label: 'System Config',
+            pk: 'site_code',
+            hasSiteCode: true,
+            hasIsDeleted: false,
+            readOnly: false,
+            dateCol: null,
+            creatableCols: ['site_code', 'manual_cutoff_date', 'updated_by'],
+            editableCols: ['manual_cutoff_date', 'updated_by'],
+          },
+          { table: 'incoming_tx', label: 'Incoming Tx', pk: 'id', hasSiteCode: true, hasIsDeleted: true, readOnly: true, dateCol: 'tanggal' },
+          { table: 'outgoing_tx', label: 'Outgoing Tx', pk: 'id', hasSiteCode: true, hasIsDeleted: true, readOnly: true, dateCol: 'tanggal' },
+          { table: 'old_core_items', label: 'Old Core Items', pk: 'id', hasSiteCode: false, hasIsDeleted: true, readOnly: true, dateCol: 'tanggal_terima' },
+        ],
+      },
+      {
+        schema: 'mps',
+        label: 'Machine Performance (MPS)',
+        tables: [
+          { table: 'v_current_unit_status', label: 'Status Unit Terkini', pk: 'unit_id', hasSiteCode: true, hasIsDeleted: false, readOnly: true, dateCol: null },
+          {
+            table: 'unit_status_history',
+            label: 'Riwayat Status Unit',
+            pk: 'id',
+            hasSiteCode: true,
+            hasIsDeleted: true,
+            readOnly: false,
+            dateCol: 'recorded_at',
+            creatableCols: ['source_key', 'site_code', 'unit_id', 'status', 'source_note', 'action', 'reason', 'effective_date', 'recorded_by'],
+            editableCols: ['status', 'source_note', 'action', 'reason', 'effective_date', 'recorded_by'],
+          },
+          {
+            table: 'component_codes',
+            label: 'Component Codes',
+            pk: 'code',
+            hasSiteCode: false,
+            hasIsDeleted: true,
+            readOnly: false,
+            dateCol: null,
+            creatableCols: ['code', 'component_group'],
+            editableCols: ['component_group'],
+          },
+          { table: 'shift_control', label: 'Shift Control', pk: 'id', hasSiteCode: true, hasIsDeleted: true, readOnly: true, dateCol: 'tanggal' },
+          { table: 'log_operation', label: 'Log Operation', pk: 'id', hasSiteCode: true, hasIsDeleted: true, readOnly: true, dateCol: 'tanggal' },
+          { table: 'log_breakdown', label: 'Log Breakdown', pk: 'id', hasSiteCode: true, hasIsDeleted: true, readOnly: true, dateCol: 'start_date' },
+          { table: 'daily_kpi_summary', label: 'Daily KPI Summary', pk: 'id', hasSiteCode: true, hasIsDeleted: true, readOnly: true, dateCol: 'tanggal' },
+          { table: 'monthly_roster', label: 'Monthly Roster', pk: 'id', hasSiteCode: true, hasIsDeleted: true, readOnly: true, dateCol: 'month_date' },
+          { table: 'unit_change_logs', label: 'Log Perubahan Unit', pk: 'id', hasSiteCode: true, hasIsDeleted: true, readOnly: true, dateCol: 'event_ts' },
+        ],
+      },
+      {
+        schema: 'log_dispense',
+        label: 'LOG Dispense',
+        tables: [
+          {
+            table: 'items',
+            label: 'Master Items',
+            pk: 'part_number',
+            hasSiteCode: false,
+            hasIsDeleted: true,
+            readOnly: false,
+            dateCol: null,
+            creatableCols: ['part_number', 'part_description', 'satuan', 'default_price', 'status'],
+            editableCols: ['part_description', 'satuan', 'default_price', 'status'],
+          },
+          {
+            table: 'storages',
+            label: 'Master Storages',
+            pk: 'storage_id',
+            hasSiteCode: true,
+            hasIsDeleted: true,
+            readOnly: false,
+            dateCol: null,
+            creatableCols: ['storage_id', 'storage_name', 'site_code', 'storage_type', 'kapasitas_max_l'],
+            editableCols: ['storage_name', 'site_code', 'storage_type', 'kapasitas_max_l'],
+          },
+          {
+            table: 'suppliers',
+            label: 'Master Suppliers',
+            pk: 'kode',
+            hasSiteCode: false,
+            hasIsDeleted: true,
+            readOnly: false,
+            dateCol: null,
+            creatableCols: ['kode', 'nama'],
+            editableCols: ['nama'],
+          },
+          { table: 'stock_awal', label: 'Stock Awal', pk: 'id', hasSiteCode: true, hasIsDeleted: true, readOnly: true, dateCol: 'cut_off_date' },
+          { table: 'log_in', label: 'LOG In', pk: 'id', hasSiteCode: true, hasIsDeleted: true, readOnly: true, dateCol: 'tanggal' },
+          { table: 'log_out', label: 'LOG Out', pk: 'id', hasSiteCode: true, hasIsDeleted: true, readOnly: true, dateCol: 'tanggal' },
+          { table: 'stock_balance', label: 'Stock Balance', pk: 'id', hasSiteCode: true, hasIsDeleted: true, readOnly: true, dateCol: null },
+        ],
+      },
+    ];
 
-    // Application State
+    // State Aplikasi
     const state = {
-      apiUrl: sessionStorage.getItem('ap_api_url') || 'https://ap-systems-api.adie-p-bjm.workers.dev',
-      secretKey: sessionStorage.getItem('ap_secret_key') || '',
-      schema: 'shared',
-      table: 'master_equipment',
+      secretKey: sessionStorage.getItem(STORAGE_KEY_SECRET) || '',
+      activeGroup: SCHEMA_GROUPS[0],
+      activeTable: SCHEMA_GROUPS[0].tables[0],
+      siteCode: '',
+      search: '',
+      includeDeleted: false,
       limit: 50,
       offset: 0,
+      total: 0,
       rows: [],
-      columns: [],
+      dateMode: 'last7', // 'last7' | 'month' | 'all'
+      filterYear: String(new Date().getFullYear()),
+      filterMonth: String(new Date().getMonth() + 1),
+      modalMode: 'edit', // 'create' | 'edit'
       editingRow: null,
-      pendingConfirmAction: null,
     };
 
-    // DOM Shortcuts
-    const el = (id) => document.getElementById(id);
-
-    /**
-     * Show a floating toast notification.
-     * @param {string} message
-     * @param {'success'|'error'|'info'} type
-     */
+    // =========================================================================
+    // Helper UI & Format
+    // =========================================================================
     function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
       const colors = {
-        success: 'bg-emerald-600 text-white border-emerald-700',
-        error: 'bg-rose-600 text-white border-rose-700',
-        info: 'bg-slate-800 text-white border-slate-900',
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-slate-800 text-white',
       };
-      const toast = document.createElement('div');
-      toast.className = `pointer-events-auto rounded-xl border px-4 py-3 text-sm font-medium shadow-lg transition-all duration-300 ${colors[type] || colors.info}`;
-      toast.textContent = message;
-      el('toast-container').appendChild(toast);
-
-      setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-x-4');
-        setTimeout(() => toast.remove(), 300);
-      }, 3500);
+      const el = document.createElement('div');
+      el.className = `${colors[type] || colors.info} pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-medium flex items-center justify-between gap-3 transition`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
     }
 
-    /**
-     * Perform authenticated fetch against the Cloudflare Worker.
-     */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatDateYmd(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getRowPkValue(cfg, row) {
+      if (cfg.compositePk && cfg.compositePk.length === 2) {
+        return `${row[cfg.compositePk[0]]}::${row[cfg.compositePk[1]]}`;
+      }
+      return row[cfg.pk];
+    }
+
+    // Parse & Serialize Role Multi-Aplikasi (SUPER_ADMIN atau APP:LEVEL,APP:LEVEL)
+    function parseRoleString(roleStr) {
+      const raw = (roleStr || '').trim().toUpperCase();
+      const result = { isSuperAdmin: false, MPS: 'NONE', LDS: 'NONE', DSC: 'NONE' };
+      if (!raw) return result;
+      if (raw === 'SUPER_ADMIN' || raw === 'SUPERADMIN') {
+        result.isSuperAdmin = true;
+        return result;
+      }
+      raw.split(',').forEach((part) => {
+        const [app, level] = part.trim().split(':');
+        if (app && level && Object.prototype.hasOwnProperty.call(result, app)) {
+          result[app] = level;
+        }
+      });
+      return result;
+    }
+
+    function renderRoleBadges(roleStr) {
+      const raw = (roleStr || '').trim();
+      if (!raw) return '<span class="text-slate-400">-</span>';
+      if (raw.toUpperCase() === 'SUPER_ADMIN' || raw.toUpperCase() === 'SUPERADMIN') {
+        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-100 text-purple-800 border border-purple-200">SUPER_ADMIN</span>';
+      }
+      const badgeColors = {
+        MPS: 'bg-blue-100 text-blue-800 border-blue-200',
+        LDS: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        DSC: 'bg-amber-100 text-amber-800 border-amber-200',
+      };
+      return raw
+        .split(',')
+        .map((token) => {
+          const clean = token.trim();
+          const app = clean.split(':')[0]?.toUpperCase();
+          const cls = badgeColors[app] || 'bg-slate-100 text-slate-700 border-slate-200';
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${cls} mr-1 mb-0.5">${escapeHtml(clean)}</span>`;
+        })
+        .join('');
+    }
+
+    // =========================================================================
+    // API Client
+    // =========================================================================
     async function apiFetch(path, options = {}) {
-      const cleanBase = state.apiUrl.replace(/\/+$/, '');
       const headers = {
         'Content-Type': 'application/json',
         ...(options.headers || {}),
@@ -461,538 +593,575 @@
       if (state.secretKey) {
         headers['X-API-Key'] = state.secretKey;
       }
-
-      const res = await fetch(`${cleanBase}${path}`, {
-        ...options,
-        headers,
-      });
-
-      let payload = null;
-      try {
-        payload = await res.json();
-      } catch {
-        payload = { ok: false, error: `HTTP ${res.status}` };
+      const res = await fetch(`${API_URL}${path}`, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
       }
-
-      if (!res.ok || payload?.ok === false) {
-        throw new Error(payload?.error || `Request gagal (HTTP ${res.status})`);
-      }
-      return { data: payload, cache: res.headers.get('X-Cache') };
+      return data;
     }
 
-    /**
-     * Populate the table dropdown whenever schema changes.
-     */
-    function populateTables() {
-      const schema = el('select-schema').value;
-      state.schema = schema;
-      const tables = SCHEMA_TABLES[schema] || [];
-      const tableSelect = el('select-table');
-      tableSelect.innerHTML = '';
+    // =========================================================================
+    // Render Sidebar & Date Controls
+    // =========================================================================
+    function renderSidebar() {
+      const nav = document.getElementById('sidebar-nav');
+      nav.innerHTML = '';
 
-      tables.forEach((t) => {
+      SCHEMA_GROUPS.forEach((group) => {
+        const section = document.createElement('div');
+        section.innerHTML = `
+          <div class="px-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            ${escapeHtml(group.label)}
+          </div>
+        `;
+        const list = document.createElement('div');
+        list.className = 'space-y-0.5';
+
+        group.tables.forEach((tbl) => {
+          const isActive = state.activeGroup.schema === group.schema && state.activeTable.table === tbl.table;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-medium flex items-center justify-between gap-2 transition ${
+            isActive
+              ? 'bg-blue-50 text-blue-700 font-semibold'
+              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+          }`;
+          btn.innerHTML = `
+            <span class="truncate">${escapeHtml(tbl.label)}</span>
+            ${tbl.readOnly ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">RO</span>' : ''}
+          `;
+          btn.addEventListener('click', () => selectTable(group, tbl));
+          list.appendChild(btn);
+        });
+
+        section.appendChild(list);
+        nav.appendChild(section);
+      });
+    }
+
+    function initYearDropdown() {
+      const select = document.getElementById('filter-year');
+      const currentYear = new Date().getFullYear();
+      select.innerHTML = '';
+      for (let y = currentYear + 1; y >= currentYear - 5; y--) {
         const opt = document.createElement('option');
-        opt.value = t.value;
-        opt.textContent = t.label;
-        tableSelect.appendChild(opt);
-      });
-
-      state.table = tables[0]?.value || '';
-      state.offset = 0;
-    }
-
-    /**
-     * Get metadata for the currently selected table.
-     */
-    function getCurrentTableMeta() {
-      const tables = SCHEMA_TABLES[state.schema] || [];
-      return tables.find((t) => t.value === state.table) || { value: state.table, pk: 'id' };
-    }
-
-    /**
-     * Detect the primary key value of a row for PATCH / DELETE.
-     */
-    function detectRowId(row) {
-      const meta = getCurrentTableMeta();
-      if (row && row[meta.pk] !== undefined && row[meta.pk] !== null) {
-        return { key: meta.pk, value: row[meta.pk] };
+        opt.value = String(y);
+        opt.textContent = String(y);
+        if (String(y) === state.filterYear) opt.selected = true;
+        select.appendChild(opt);
       }
-      const fallbackKeys = ['id', 'unit_id', 'part_number', 'kunci_unik', 'id_core', 'site_code'];
-      for (const k of fallbackKeys) {
-        if (row && row[k] !== undefined && row[k] !== null) {
-          return { key: k, value: row[k] };
+      document.getElementById('filter-month').value = state.filterMonth;
+    }
+
+    function updateToolbarControls() {
+      const tbl = state.activeTable;
+      const schema = state.activeGroup.schema;
+
+      document.getElementById('table-title').textContent = `${schema}.${tbl.table}`;
+      document.getElementById('table-subtitle').textContent = `${state.activeGroup.label} — ${tbl.label}`;
+
+      // Badge Read-only & tombol Tambah Data
+      const badge = document.getElementById('table-mode-badge');
+      const btnAdd = document.getElementById('btn-add-row');
+      if (tbl.readOnly) {
+        badge.classList.remove('hidden');
+        btnAdd.classList.add('hidden');
+      } else {
+        badge.classList.add('hidden');
+        btnAdd.classList.remove('hidden');
+      }
+
+      // Filter site_code
+      const siteSelect = document.getElementById('filter-site');
+      siteSelect.disabled = !tbl.hasSiteCode;
+      if (!tbl.hasSiteCode) {
+        siteSelect.value = '';
+        state.siteCode = '';
+      }
+
+      // Filter is_deleted
+      const wrapDel = document.getElementById('wrap-include-deleted');
+      wrapDel.classList.toggle('hidden', !tbl.hasIsDeleted);
+
+      // Filter Tanggal Cerdas
+      const dateBar = document.getElementById('date-filter-bar');
+      const monthControls = document.getElementById('date-month-controls');
+      const info = document.getElementById('date-filter-info');
+
+      if (!tbl.dateCol) {
+        dateBar.classList.add('hidden');
+      } else {
+        dateBar.classList.remove('hidden');
+        document.querySelectorAll('.date-mode-btn').forEach((btn) => {
+          const active = btn.dataset.dateMode === state.dateMode;
+          btn.className = `date-mode-btn px-3 py-1 text-xs font-semibold rounded-lg transition ${
+            active ? 'bg-white text-blue-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+          }`;
+        });
+
+        monthControls.classList.toggle('hidden', state.dateMode !== 'month');
+        if (state.dateMode === 'last7') {
+          info.textContent = `Kolom: ${tbl.dateCol} (7 hari terakhir)`;
+        } else if (state.dateMode === 'month') {
+          info.textContent = `Kolom: ${tbl.dateCol} (Arsip ${state.filterYear})`;
+        } else {
+          info.textContent = `Kolom: ${tbl.dateCol} (Semua data)`;
         }
       }
-      return { key: 'id', value: null };
     }
 
-    /**
-     * Load rows from GET /api/data/:schema/:table.
-     */
-    async function loadData() {
-      state.schema = el('select-schema').value;
-      state.table = el('select-table').value;
-      state.limit = Number(el('select-limit').value) || 50;
+    function selectTable(group, tbl) {
+      state.activeGroup = group;
+      state.activeTable = tbl;
+      state.offset = 0;
+      state.search = '';
+      document.getElementById('filter-search').value = '';
+      // Default cerdas: 7 hari terakhir untuk tabel bertanggal
+      state.dateMode = tbl.dateCol ? 'last7' : 'all';
+      renderSidebar();
+      updateToolbarControls();
+      loadTableData();
+    }
 
-      const siteCode = el('select-site').value.trim();
-      const search = el('input-search').value.trim();
-      const includeDeleted = el('check-include-deleted').checked;
+    // =========================================================================
+    // Load & Render Data Tabel
+    // =========================================================================
+    async function loadTableData() {
+      const schema = state.activeGroup.schema;
+      const tbl = state.activeTable;
+      const tbody = document.getElementById('table-body');
+      const thead = document.getElementById('table-head');
 
-      const params = new URLSearchParams();
-      params.set('limit', String(state.limit));
-      params.set('offset', String(state.offset));
-      params.set('include_deleted', String(includeDeleted));
-      if (siteCode) params.set('site_code', siteCode);
-      if (search) params.set('search', search);
+      tbody.innerHTML = '<tr><td class="px-4 py-8 text-center text-slate-400">Memuat data dari Neon...</td></tr>';
 
-      showTableState('Memuat data dari Cloudflare Worker...');
+      const qs = new URLSearchParams();
+      qs.set('limit', String(state.limit));
+      qs.set('offset', String(state.offset));
+      if (tbl.hasSiteCode && state.siteCode) qs.set('site_code', state.siteCode);
+      if (state.search) qs.set('search', state.search);
+      if (tbl.hasIsDeleted && state.includeDeleted) qs.set('include_deleted', 'true');
+
+      if (tbl.dateCol) {
+        if (state.dateMode === 'last7') {
+          const end = new Date();
+          const start = new Date();
+          start.setDate(end.getDate() - 6);
+          qs.set('date_col', tbl.dateCol);
+          qs.set('start_date', formatDateYmd(start));
+          qs.set('end_date', formatDateYmd(end));
+        } else if (state.dateMode === 'month') {
+          qs.set('date_col', tbl.dateCol);
+          if (state.filterYear) qs.set('year', state.filterYear);
+          if (state.filterMonth) qs.set('month', state.filterMonth);
+        }
+      }
 
       try {
-        const { data: payload, cache } = await apiFetch(
-          `/api/data/${encodeURIComponent(state.schema)}/${encodeURIComponent(state.table)}?${params.toString()}`
-        );
-
-        state.rows = Array.isArray(payload.data) ? payload.data : [];
-        state.columns = state.rows.length > 0 ? Object.keys(state.rows[0]) : [];
-
-        const cacheBadge = cache ? ` • Cache: ${cache}` : '';
-        el('table-meta').textContent = `${state.schema}.${state.table} • ${state.rows.length} baris dimuat${cacheBadge}`;
-
-        renderTable();
-        updatePagination(payload);
+        const res = await apiFetch(`/api/data/${schema}/${tbl.table}?${qs.toString()}`);
+        state.rows = res.data || [];
+        state.total = res.total || 0;
+        renderTable(thead, tbody);
       } catch (err) {
-        state.rows = [];
-        state.columns = [];
-        el('table-head').innerHTML = '';
-        el('table-body').innerHTML = '';
-        el('table-meta').textContent = 'Gagal memuat data';
-        showTableState(`Gagal memuat data: ${err.message}`, true);
+        thead.innerHTML = '';
+        tbody.innerHTML = `<tr><td class="px-4 py-8 text-center text-rose-600 font-medium">${escapeHtml(err.message)}</td></tr>`;
         showToast(err.message, 'error');
       }
     }
 
-    /**
-     * Display a loading, empty, or error state inside the table card.
-     */
-    function showTableState(message, isError = false) {
-      const box = el('table-state');
-      box.textContent = message;
-      box.className = `p-10 text-center text-sm ${isError ? 'text-rose-600 font-medium bg-rose-50/50' : 'text-slate-500'}`;
-      box.classList.remove('hidden');
-      el('table-wrapper').classList.add('hidden');
-    }
+    function renderTable(thead, tbody) {
+      const tbl = state.activeTable;
+      const rows = state.rows;
 
-    /**
-     * Format a cell value safely for display.
-     */
-    function formatCell(val, colName) {
-      if (val === null || val === undefined || val === '') {
-        return '<span class="text-slate-300">—</span>';
-      }
-      if (colName === 'is_deleted') {
-        return val
-          ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">DELETED</span>'
-          : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">AKTIF</span>';
-      }
-      const str = String(val);
-      // Escape HTML to prevent XSS
-      const escaped = str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-      return escaped.length > 60 ? `<span title="${escaped}">${escaped.slice(0, 60)}…</span>` : escaped;
-    }
-
-    /**
-     * Render the table header and rows.
-     */
-    function renderTable() {
-      const head = el('table-head');
-      const body = el('table-body');
-      const meta = getCurrentTableMeta();
-
-      if (state.rows.length === 0) {
-        head.innerHTML = '';
-        body.innerHTML = '';
-        showTableState('Tidak ada data yang ditemukan untuk filter ini.');
+      if (rows.length === 0) {
+        thead.innerHTML = '';
+        tbody.innerHTML = '<tr><td class="px-4 py-10 text-center text-slate-400">Tidak ada data yang cocok.</td></tr>';
+        updatePaginationInfo();
         return;
       }
 
-      el('table-state').classList.add('hidden');
-      el('table-wrapper').classList.remove('hidden');
+      const cols = Object.keys(rows[0]);
+      const actionHeader = tbl.readOnly ? '' : '<th class="px-3 py-2.5 text-right sticky right-0 bg-slate-50 border-l border-slate-200">Aksi</th>';
+      thead.innerHTML = `
+        <tr>
+          ${cols.map((c) => `<th class="px-3 py-2.5 whitespace-nowrap">${escapeHtml(c)}</th>`).join('')}
+          ${actionHeader}
+        </tr>
+      `;
 
-      // Render Header
-      const headerCols = ['Aksi', ...state.columns];
-      head.innerHTML = `<tr>${headerCols
-        .map(
-          (col) =>
-            `<th class="px-4 py-3 text-[11px] font-bold text-slate-600 uppercase tracking-wider whitespace-nowrap">${col}</th>`
-        )
-        .join('')}</tr>`;
+      tbody.innerHTML = rows
+        .map((row, idx) => {
+          const isDeleted = row.is_deleted === true;
+          const rowCls = isDeleted ? 'bg-rose-50/50 text-slate-400' : 'hover:bg-slate-50';
 
-      // Render Body
-      body.innerHTML = '';
-      state.rows.forEach((row) => {
-        const tr = document.createElement('tr');
-        const isDeleted = row.is_deleted === true;
-        tr.className = isDeleted ? 'bg-rose-50/40 hover:bg-rose-50/70 transition' : 'hover:bg-slate-50 transition';
+          const cells = cols
+            .map((c) => {
+              const val = row[c];
+              if (tbl.isUsersTable && c === 'role') {
+                return `<td class="px-3 py-2 whitespace-nowrap">${renderRoleBadges(val)}</td>`;
+              }
+              if (c === 'is_deleted') {
+                return `<td class="px-3 py-2 whitespace-nowrap">${
+                  val ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-100 text-rose-700">DELETED</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-700">AKTIF</span>'
+                }</td>`;
+              }
+              const display = val === null || val === undefined ? '<span class="text-slate-300">-</span>' : escapeHtml(val);
+              return `<td class="px-3 py-2 max-w-[260px] truncate" title="${escapeHtml(val)}">${display}</td>`;
+            })
+            .join('');
 
-        // Action Cell
-        const tdAction = document.createElement('td');
-        tdAction.className = 'px-4 py-2.5 whitespace-nowrap';
-
-        if (meta.readOnly) {
-          tdAction.innerHTML = '<span class="text-[11px] font-medium text-slate-400">Read-only</span>';
-        } else {
-          const wrap = document.createElement('div');
-          wrap.className = 'flex items-center gap-1.5';
-
-          const btnEdit = document.createElement('button');
-          btnEdit.type = 'button';
-          btnEdit.textContent = 'Edit';
-          btnEdit.className = 'px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition';
-          btnEdit.addEventListener('click', () => openEditModal(row));
-          wrap.appendChild(btnEdit);
-
-          if (isDeleted) {
-            const btnRestore = document.createElement('button');
-            btnRestore.type = 'button';
-            btnRestore.textContent = 'Restore';
-            btnRestore.className = 'px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition';
-            btnRestore.addEventListener('click', () => restoreRow(row));
-            wrap.appendChild(btnRestore);
-          } else {
-            const btnDel = document.createElement('button');
-            btnDel.type = 'button';
-            btnDel.textContent = 'Hapus';
-            btnDel.className = 'px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition';
-            btnDel.addEventListener('click', () => confirmSoftDelete(row));
-            wrap.appendChild(btnDel);
+          let actionCell = '';
+          if (!tbl.readOnly) {
+            const buttons = isDeleted
+              ? `<button type="button" data-action="restore" data-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-semibold text-[11px]">Restore</button>`
+              : `
+                <button type="button" data-action="edit" data-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold text-[11px]">Edit</button>
+                ${tbl.hasIsDeleted ? `<button type="button" data-action="delete" data-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-semibold text-[11px]">Hapus</button>` : ''}
+              `;
+            actionCell = `<td class="px-3 py-2 whitespace-nowrap text-right sticky right-0 bg-white border-l border-slate-100 space-x-1">${buttons}</td>`;
           }
 
-          tdAction.appendChild(wrap);
-        }
-        tr.appendChild(tdAction);
+          return `<tr class="${rowCls}">${cells}${actionCell}</tr>`;
+        })
+        .join('');
 
-        // Data Cells
-        state.columns.forEach((col) => {
-          const td = document.createElement('td');
-          td.className = 'px-4 py-2.5 text-xs text-slate-700 whitespace-nowrap';
-          td.innerHTML = formatCell(row[col], col);
-          tr.appendChild(td);
+      updatePaginationInfo();
+    }
+
+    function updatePaginationInfo() {
+      const start = state.total === 0 ? 0 : state.offset + 1;
+      const end = Math.min(state.offset + state.rows.length, state.total);
+      document.getElementById('pagination-info').textContent = `Menampilkan ${start}–${end} dari ${state.total} baris`;
+      document.getElementById('btn-prev').disabled = state.offset <= 0;
+      document.getElementById('btn-next').disabled = state.offset + state.limit >= state.total;
+    }
+
+    // =========================================================================
+    // Modal Tambah / Edit & Form Khusus shared.users
+    // =========================================================================
+    function openCrudModal(mode, row = null) {
+      const tbl = state.activeTable;
+      state.modalMode = mode;
+      state.editingRow = row;
+
+      document.getElementById('modal-title').textContent =
+        mode === 'create' ? `Tambah Data — ${tbl.label}` : `Edit Data — ${tbl.label}`;
+
+      const cols = mode === 'create' ? tbl.creatableCols || [] : tbl.editableCols || [];
+      const fieldsWrap = document.getElementById('modal-fields');
+      const userWrap = document.getElementById('modal-user-special');
+
+      fieldsWrap.innerHTML = cols
+        .map((col) => {
+          const val = row && row[col] !== null && row[col] !== undefined ? row[col] : '';
+          const isDate = col.includes('date') || col === 'tanggal';
+          const inputType = isDate ? 'date' : 'text';
+          const formattedVal = isDate && String(val).includes('T') ? String(val).slice(0, 10) : val;
+          return `
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">${escapeHtml(col)}</label>
+              <input
+                type="${inputType}"
+                name="${escapeHtml(col)}"
+                value="${escapeHtml(formattedVal)}"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+          `;
+        })
+        .join('');
+
+      if (tbl.isUsersTable) {
+        const parsed = parseRoleString(row ? row.role : '');
+        const levels = ['NONE', 'VIEWER', 'USER', 'ADMIN'];
+        const renderSelect = (app, current) => `
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">${app}</label>
+            <select id="role-${app}" class="role-app-select w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white disabled:bg-slate-100">
+              ${levels.map((lv) => `<option value="${lv}" ${lv === current ? 'selected' : ''}>${lv}</option>`).join('')}
+            </select>
+          </div>
+        `;
+
+        userWrap.classList.remove('hidden');
+        userWrap.innerHTML = `
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">
+              Password ${mode === 'create' ? '<span class="text-rose-600">*</span>' : '<span class="text-slate-400 font-normal">(kosongkan jika tidak diubah)</span>'}
+            </label>
+            <div class="relative">
+              <input
+                type="password"
+                id="user-password-input"
+                placeholder="${mode === 'create' ? 'Masukkan password user...' : 'Biarkan kosong untuk tetap pakai password lama'}"
+                ${mode === 'create' ? 'required' : ''}
+                class="w-full rounded-xl border border-slate-300 pl-3 pr-10 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <button type="button" id="btn-peek-user-pw" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1" title="Intip Password">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+              <input type="checkbox" id="role-super-admin" ${parsed.isSuperAdmin ? 'checked' : ''} class="rounded border-slate-300 text-purple-600 focus:ring-purple-500" />
+              <span class="text-xs font-bold text-slate-800">SUPER_ADMIN (Akses Semua Aplikasi)</span>
+            </label>
+
+            <div id="role-apps-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 ${parsed.isSuperAdmin ? 'opacity-50 pointer-events-none' : ''}">
+              ${renderSelect('MPS', parsed.MPS)}
+              ${renderSelect('LDS', parsed.LDS)}
+              ${renderSelect('DSC', parsed.DSC)}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('btn-peek-user-pw').addEventListener('click', () => {
+          const inp = document.getElementById('user-password-input');
+          inp.type = inp.type === 'password' ? 'text' : 'password';
         });
 
-        body.appendChild(tr);
-      });
+        document.getElementById('role-super-admin').addEventListener('change', (e) => {
+          const grid = document.getElementById('role-apps-grid');
+          grid.classList.toggle('opacity-50', e.target.checked);
+          grid.classList.toggle('pointer-events-none', e.target.checked);
+        });
+      } else {
+        userWrap.classList.add('hidden');
+        userWrap.innerHTML = '';
+      }
+
+      document.getElementById('crud-modal').classList.remove('hidden');
     }
 
-    /**
-     * Update pagination buttons and summary text.
-     */
-    function updatePagination(payload) {
-      const count = state.rows.length;
-      const start = count === 0 ? 0 : state.offset + 1;
-      const end = state.offset + count;
-      const pageNum = Math.floor(state.offset / state.limit) + 1;
-
-      el('pagination-info').textContent = `Menampilkan ${start}–${end}${payload.total ? ` dari ${payload.total}` : ''} baris`;
-      el('page-indicator').textContent = `Hal ${pageNum}`;
-      el('btn-prev').disabled = state.offset <= 0;
-      el('btn-next').disabled = count < state.limit;
+    function closeCrudModal() {
+      document.getElementById('crud-modal').classList.add('hidden');
     }
 
-    /**
-     * Open the inline edit modal for a selected row.
-     */
-    function openEditModal(row) {
-      state.editingRow = row;
-      const { key, value } = detectRowId(row);
-      el('edit-modal-subtitle').textContent = `${state.schema}.${state.table} (${key}: ${value})`;
-
-      const form = el('edit-form');
-      form.innerHTML = '';
-
-      state.columns.forEach((col) => {
-        if (col === 'password_hash') return; // Never expose editing password hash blindly
-        const fieldWrap = document.createElement('div');
-        const label = document.createElement('label');
-        label.className = 'block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1';
-        label.textContent = col;
-        fieldWrap.appendChild(label);
-
-        const isReadOnly = READONLY_COLUMNS.has(col) || col === key;
-
-        if (typeof row[col] === 'boolean' || col === 'is_deleted') {
-          const select = document.createElement('select');
-          select.name = col;
-          select.disabled = isReadOnly;
-          select.className = 'w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white disabled:bg-slate-100';
-          select.innerHTML = '<option value="false">false</option><option value="true">true</option>';
-          select.value = String(Boolean(row[col]));
-          fieldWrap.appendChild(select);
-        } else {
-          const input = document.createElement('input');
-          input.type = 'text';
-          input.name = col;
-          input.value = row[col] === null || row[col] === undefined ? '' : String(row[col]);
-          input.readOnly = isReadOnly;
-          input.className = `w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-            isReadOnly ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : 'bg-white'
-          }`;
-          fieldWrap.appendChild(input);
-        }
-
-        form.appendChild(fieldWrap);
-      });
-
-      el('edit-modal').classList.remove('hidden');
-    }
-
-    function closeEditModal() {
-      el('edit-modal').classList.add('hidden');
-      state.editingRow = null;
-    }
-
-    /**
-     * Save inline edit changes via PATCH /api/data/:schema/:table/:id.
-     */
-    async function handleSaveEdit(e) {
+    async function handleCrudSubmit(e) {
       e.preventDefault();
-      if (!state.editingRow) return;
+      const schema = state.activeGroup.schema;
+      const tbl = state.activeTable;
+      const formData = new FormData(e.target);
+      const payload = {};
 
-      const { key, value } = detectRowId(state.editingRow);
-      if (value === null) {
-        showToast('Tidak dapat mendeteksi primary key baris ini.', 'error');
-        return;
+      for (const [k, v] of formData.entries()) {
+        payload[k] = v === '' ? null : v;
       }
 
-      const form = el('edit-form');
-      const updates = {};
-
-      Array.from(form.elements).forEach((input) => {
-        if (!input.name || input.readOnly || input.disabled) return;
-        const original = state.editingRow[input.name];
-        let nextVal = input.value;
-
-        if (input.tagName === 'SELECT' && (nextVal === 'true' || nextVal === 'false')) {
-          nextVal = nextVal === 'true';
-        } else if (nextVal === '') {
-          nextVal = null;
+      if (tbl.isUsersTable) {
+        const pwVal = document.getElementById('user-password-input').value.trim();
+        if (state.modalMode === 'create' && !pwVal) {
+          showToast('Password wajib diisi untuk user baru.', 'error');
+          return;
+        }
+        if (pwVal) {
+          payload.password = pwVal;
         }
 
-        // Only send changed fields
-        const origNormalized = original === undefined ? null : original;
-        if (String(nextVal) !== String(origNormalized)) {
-          updates[input.name] = nextVal;
+        const isSuper = document.getElementById('role-super-admin').checked;
+        if (isSuper) {
+          payload.role = 'SUPER_ADMIN';
+        } else {
+          const parts = ['MPS', 'LDS', 'DSC']
+            .map((app) => {
+              const lvl = document.getElementById(`role-${app}`).value;
+              return lvl !== 'NONE' ? `${app}:${lvl}` : null;
+            })
+            .filter(Boolean);
+          payload.role = parts.length > 0 ? parts.join(',') : 'VIEWER';
         }
-      });
-
-      if (Object.keys(updates).length === 0) {
-        showToast('Tidak ada perubahan untuk disimpan.', 'info');
-        closeEditModal();
-        return;
       }
-
-      const saveBtn = el('edit-save-btn');
-      saveBtn.disabled = true;
-      saveBtn.textContent = 'Menyimpan...';
 
       try {
-        await apiFetch(
-          `/api/data/${encodeURIComponent(state.schema)}/${encodeURIComponent(state.table)}/${encodeURIComponent(String(value))}`,
-          {
+        if (state.modalMode === 'create') {
+          await apiFetch(`/api/data/${schema}/${tbl.table}`, {
+            method: 'POST',
+            body: JSON.stringify(payload),
+          });
+          showToast('Data berhasil ditambahkan.', 'success');
+        } else {
+          const idVal = encodeURIComponent(getRowPkValue(tbl, state.editingRow));
+          await apiFetch(`/api/data/${schema}/${tbl.table}/${idVal}`, {
             method: 'PATCH',
-            body: JSON.stringify(updates),
-          }
-        );
-        showToast(`Berhasil memperbarui ${key}: ${value}`, 'success');
-        closeEditModal();
-        loadData();
+            body: JSON.stringify(payload),
+          });
+          showToast('Data berhasil diperbarui.', 'success');
+        }
+        closeCrudModal();
+        loadTableData();
       } catch (err) {
-        showToast(`Gagal menyimpan: ${err.message}`, 'error');
-      } finally {
-        saveBtn.disabled = false;
-        saveBtn.textContent = 'Simpan Perubahan';
+        showToast(err.message, 'error');
       }
     }
 
-    /**
-     * Open custom confirmation dialog for soft delete.
-     */
-    function confirmSoftDelete(row) {
-      const { key, value } = detectRowId(row);
-      el('confirm-title').textContent = 'Konfirmasi Soft Delete';
-      el('confirm-message').textContent = `Tandai baris ${state.schema}.${state.table} (${key}: ${value}) sebagai terhapus? Data masih bisa di-restore.`;
-      el('confirm-modal').classList.remove('hidden');
+    async function handleRowAction(action, idx) {
+      const schema = state.activeGroup.schema;
+      const tbl = state.activeTable;
+      const row = state.rows[idx];
+      if (!row) return;
 
-      state.pendingConfirmAction = async () => {
+      if (action === 'edit') {
+        openCrudModal('edit', row);
+        return;
+      }
+
+      const pkVal = getRowPkValue(tbl, row);
+      const idEncoded = encodeURIComponent(pkVal);
+
+      if (action === 'delete') {
+        if (!confirm(`Soft delete data '${pkVal}'?`)) return;
         try {
-          await apiFetch(
-            `/api/data/${encodeURIComponent(state.schema)}/${encodeURIComponent(state.table)}/${encodeURIComponent(String(value))}`,
-            { method: 'DELETE' }
-          );
-          showToast(`Baris ${key}: ${value} berhasil di-soft delete.`, 'success');
-          loadData();
+          await apiFetch(`/api/data/${schema}/${tbl.table}/${idEncoded}`, { method: 'DELETE' });
+          showToast('Data berhasil di-soft delete.', 'success');
+          loadTableData();
         } catch (err) {
-          showToast(`Gagal menghapus: ${err.message}`, 'error');
+          showToast(err.message, 'error');
         }
-      };
-    }
-
-    /**
-     * Restore a soft-deleted row via PATCH.
-     */
-    async function restoreRow(row) {
-      const { key, value } = detectRowId(row);
-      try {
-        await apiFetch(
-          `/api/data/${encodeURIComponent(state.schema)}/${encodeURIComponent(state.table)}/${encodeURIComponent(String(value))}`,
-          {
+      } else if (action === 'restore') {
+        try {
+          await apiFetch(`/api/data/${schema}/${tbl.table}/${idEncoded}`, {
             method: 'PATCH',
             body: JSON.stringify({ is_deleted: false }),
-          }
-        );
-        showToast(`Baris ${key}: ${value} berhasil di-restore.`, 'success');
-        loadData();
-      } catch (err) {
-        showToast(`Gagal restore: ${err.message}`, 'error');
+          });
+          showToast('Data berhasil di-restore.', 'success');
+          loadTableData();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
       }
     }
 
-    /**
-     * Enter the dashboard after login.
-     */
-    function enterApp() {
-      el('login-screen').classList.add('hidden');
-      el('app-shell').classList.remove('hidden');
+    // =========================================================================
+    // Event Listeners & Bootstrap
+    // =========================================================================
+    function showApp() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      initYearDropdown();
+      renderSidebar();
+      updateToolbarControls();
+      loadTableData();
+    }
+
+    document.getElementById('btn-toggle-login-key').addEventListener('click', () => {
+      const inp = document.getElementById('input-secret-key');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const key = document.getElementById('input-secret-key').value.trim();
+      if (!key) return;
+      state.secretKey = key;
+      sessionStorage.setItem(STORAGE_KEY_SECRET, key);
       try {
-        el('header-api-host').textContent = new URL(state.apiUrl).host;
-      } catch {
-        el('header-api-host').textContent = state.apiUrl;
-      }
-      populateTables();
-      loadData();
-    }
-
-    // Event Listeners
-    window.addEventListener('DOMContentLoaded', () => {
-      // Login form
-      el('input-api-url').value = state.apiUrl;
-
-      el('toggle-secret-btn').addEventListener('click', () => {
-        const inp = el('input-secret-key');
-        inp.type = inp.type === 'password' ? 'text' : 'password';
-      });
-
-      el('login-form').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const url = el('input-api-url').value.trim().replace(/\/+$/, '');
-        const key = el('input-secret-key').value.trim();
-        if (!url || !key) return;
-
-        state.apiUrl = url;
-        state.secretKey = key;
-        sessionStorage.setItem('ap_api_url', url);
-        sessionStorage.setItem('ap_secret_key', key);
-
-        showToast('Terhubung ke Cloudflare Worker.', 'success');
-        enterApp();
-      });
-
-      // Header actions
-      el('btn-health-check').addEventListener('click', async () => {
-        try {
-          const { data } = await apiFetch('/api/health');
-          showToast(`Worker OK (${data.service}) • DB tidak dibangunkan`, 'success');
-        } catch (err) {
-          showToast(`Health check gagal: ${err.message}`, 'error');
-        }
-      });
-
-      el('btn-invalidate-cache').addEventListener('click', async () => {
-        try {
-          await apiFetch('/api/cache/invalidate', { method: 'POST' });
-          showToast('Cache KV master:* berhasil direset!', 'success');
-        } catch (err) {
-          showToast(`Gagal reset cache: ${err.message}`, 'error');
-        }
-      });
-
-      el('btn-logout').addEventListener('click', () => {
-        sessionStorage.removeItem('ap_secret_key');
-        state.secretKey = '';
-        el('input-secret-key').value = '';
-        el('app-shell').classList.add('hidden');
-        el('login-screen').classList.remove('hidden');
-        showToast('Sesi admin ditutup.', 'info');
-      });
-
-      // Filter & Selector events
-      el('select-schema').addEventListener('change', () => {
-        populateTables();
-        loadData();
-      });
-      el('select-table').addEventListener('change', () => {
-        state.offset = 0;
-        loadData();
-      });
-      el('select-site').addEventListener('change', () => {
-        state.offset = 0;
-        loadData();
-      });
-      el('select-limit').addEventListener('change', () => {
-        state.offset = 0;
-        loadData();
-      });
-      el('check-include-deleted').addEventListener('change', () => {
-        state.offset = 0;
-        loadData();
-      });
-      el('btn-load-data').addEventListener('click', () => {
-        state.offset = 0;
-        loadData();
-      });
-      el('input-search').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          state.offset = 0;
-          loadData();
-        }
-      });
-
-      // Pagination
-      el('btn-prev').addEventListener('click', () => {
-        state.offset = Math.max(0, state.offset - state.limit);
-        loadData();
-      });
-      el('btn-next').addEventListener('click', () => {
-        state.offset += state.limit;
-        loadData();
-      });
-
-      // Edit Modal events
-      el('edit-modal-close').addEventListener('click', closeEditModal);
-      el('edit-cancel-btn').addEventListener('click', closeEditModal);
-      el('edit-form').addEventListener('submit', handleSaveEdit);
-
-      // Confirm Modal events
-      el('confirm-cancel-btn').addEventListener('click', () => {
-        el('confirm-modal').classList.add('hidden');
-        state.pendingConfirmAction = null;
-      });
-      el('confirm-ok-btn').addEventListener('click', async () => {
-        el('confirm-modal').classList.add('hidden');
-        if (typeof state.pendingConfirmAction === 'function') {
-          await state.pendingConfirmAction();
-        }
-        state.pendingConfirmAction = null;
-      });
-
-      // Auto-enter if SECRET_KEY is already in this tab's sessionStorage
-      if (state.secretKey) {
-        enterApp();
+        await apiFetch('/api/health');
+        showApp();
+      } catch (err) {
+        showToast(`Gagal terhubung ke API: ${err.message}`, 'error');
       }
     });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      sessionStorage.removeItem(STORAGE_KEY_SECRET);
+      state.secretKey = '';
+      document.getElementById('input-secret-key').value = '';
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-invalidate-cache').addEventListener('click', async () => {
+      try {
+        const res = await apiFetch('/api/cache/invalidate', { method: 'POST' });
+        showToast(`Cache KV dibersihkan (${(res.invalidated_keys || []).length} key).`, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    document.getElementById('btn-refresh').addEventListener('click', loadTableData);
+    document.getElementById('btn-add-row').addEventListener('click', () => openCrudModal('create'));
+    document.getElementById('btn-close-modal').addEventListener('click', closeCrudModal);
+    document.getElementById('btn-cancel-modal').addEventListener('click', closeCrudModal);
+    document.getElementById('crud-form').addEventListener('submit', handleCrudSubmit);
+
+    document.getElementById('filter-site').addEventListener('change', (e) => {
+      state.siteCode = e.target.value;
+      state.offset = 0;
+      loadTableData();
+    });
+
+    document.getElementById('filter-limit').addEventListener('change', (e) => {
+      state.limit = parseInt(e.target.value, 10) || 50;
+      state.offset = 0;
+      loadTableData();
+    });
+
+    document.getElementById('filter-deleted').addEventListener('change', (e) => {
+      state.includeDeleted = e.target.checked;
+      state.offset = 0;
+      loadTableData();
+    });
+
+    document.getElementById('filter-search').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        state.search = e.target.value.trim();
+        state.offset = 0;
+        loadTableData();
+      }
+    });
+
+    document.getElementById('btn-search').addEventListener('click', () => {
+      state.search = document.getElementById('filter-search').value.trim();
+      state.offset = 0;
+      loadTableData();
+    });
+
+    document.querySelectorAll('.date-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.dateMode = btn.dataset.dateMode;
+        state.offset = 0;
+        updateToolbarControls();
+        loadTableData();
+      });
+    });
+
+    document.getElementById('filter-year').addEventListener('change', (e) => {
+      state.filterYear = e.target.value;
+      state.offset = 0;
+      loadTableData();
+    });
+
+    document.getElementById('filter-month').addEventListener('change', (e) => {
+      state.filterMonth = e.target.value;
+      state.offset = 0;
+      loadTableData();
+    });
+
+    document.getElementById('btn-prev').addEventListener('click', () => {
+      state.offset = Math.max(0, state.offset - state.limit);
+      loadTableData();
+    });
+
+    document.getElementById('btn-next').addEventListener('click', () => {
+      state.offset += state.limit;
+      loadTableData();
+    });
+
+    document.getElementById('table-body').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      handleRowAction(btn.dataset.action, parseInt(btn.dataset.idx, 10));
+    });
+
+    if (state.secretKey) {
+      showApp();
+    }
   </script>
 </body>
 </html>
