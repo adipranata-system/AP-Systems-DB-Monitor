@@ -542,6 +542,29 @@
       return row[cfg.pk];
     }
 
+    // Opsi level asli per aplikasi pada shared.users
+    const APP_ROLE_OPTIONS = {
+      MPS: [
+        { value: 'NONE', label: 'NONE (Tidak ada akses)' },
+        { value: 'VIEWER', label: 'VIEWER' },
+        { value: 'ADMIN', label: 'ADMIN' },
+        { value: 'PLANNER', label: 'PLANNER' },
+        { value: 'SUPERADMIN', label: 'SUPERADMIN' },
+      ],
+      LDS: [
+        { value: 'NONE', label: 'NONE (Tidak ada akses)' },
+        { value: 'ADMIN', label: 'ADMIN' },
+        { value: 'SUPERADMIN', label: 'SUPERADMIN' },
+      ],
+      DSC: [
+        { value: 'NONE', label: 'NONE (Tidak ada akses)' },
+        { value: 'VIEWER', label: 'VIEWER' },
+        { value: 'STOREMAN', label: 'STOREMAN' },
+        { value: 'ADMIN', label: 'ADMIN' },
+        { value: 'SUPERADMIN', label: 'SUPERADMIN' },
+      ],
+    };
+
     // Parse & Serialize Role Multi-Aplikasi (SUPER_ADMIN atau APP:LEVEL,APP:LEVEL)
     function parseRoleString(roleStr) {
       const raw = (roleStr || '').trim().toUpperCase();
@@ -566,17 +589,26 @@
       if (raw.toUpperCase() === 'SUPER_ADMIN' || raw.toUpperCase() === 'SUPERADMIN') {
         return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-100 text-purple-800 border border-purple-200">SUPER_ADMIN</span>';
       }
-      const badgeColors = {
+      const appColors = {
         MPS: 'bg-blue-100 text-blue-800 border-blue-200',
         LDS: 'bg-emerald-100 text-emerald-800 border-emerald-200',
         DSC: 'bg-amber-100 text-amber-800 border-amber-200',
+      };
+      const levelColors = {
+        SUPERADMIN: 'bg-purple-100 text-purple-800 border-purple-300',
+        PLANNER: 'bg-sky-100 text-sky-800 border-sky-300',
+        STOREMAN: 'bg-teal-100 text-teal-800 border-teal-300',
+        ADMIN: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+        VIEWER: 'bg-slate-100 text-slate-700 border-slate-200',
       };
       return raw
         .split(',')
         .map((token) => {
           const clean = token.trim();
-          const app = clean.split(':')[0]?.toUpperCase();
-          const cls = badgeColors[app] || 'bg-slate-100 text-slate-700 border-slate-200';
+          const [appRaw, lvlRaw] = clean.split(':');
+          const app = (appRaw || '').toUpperCase();
+          const lvl = (lvlRaw || '').toUpperCase();
+          const cls = levelColors[lvl] || appColors[app] || 'bg-slate-100 text-slate-700 border-slate-200';
           return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ${cls} mr-1 mb-0.5">${escapeHtml(clean)}</span>`;
         })
         .join('');
@@ -873,15 +905,20 @@
 
       if (tbl.isUsersTable) {
         const parsed = parseRoleString(row ? row.role : '');
-        const levels = ['NONE', 'VIEWER', 'USER', 'ADMIN'];
-        const renderSelect = (app, current) => `
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">${app}</label>
-            <select id="role-${app}" class="role-app-select w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white disabled:bg-slate-100">
-              ${levels.map((lv) => `<option value="${lv}" ${lv === current ? 'selected' : ''}>${lv}</option>`).join('')}
-            </select>
-          </div>
-        `;
+        const renderSelect = (app, current) => {
+          const opts = [...(APP_ROLE_OPTIONS[app] || [])];
+          if (current && !opts.some((o) => o.value === current)) {
+            opts.push({ value: current, label: current });
+          }
+          return `
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 uppercase mb-1">${app} (${app.toLowerCase()})</label>
+              <select id="role-${app}" ${parsed.isSuperAdmin ? 'disabled' : ''} class="role-app-select w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white disabled:bg-slate-100 disabled:text-slate-400">
+                ${opts.map((o) => `<option value="${o.value}" ${o.value === current ? 'selected' : ''}>${o.label}</option>`).join('')}
+              </select>
+            </div>
+          `;
+        };
 
         userWrap.classList.remove('hidden');
         userWrap.innerHTML = `
@@ -909,7 +946,7 @@
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
             <label class="flex items-center gap-2.5 cursor-pointer select-none">
               <input type="checkbox" id="role-super-admin" ${parsed.isSuperAdmin ? 'checked' : ''} class="rounded border-slate-300 text-purple-600 focus:ring-purple-500" />
-              <span class="text-xs font-bold text-slate-800">SUPER_ADMIN (Akses Semua Aplikasi)</span>
+              <span class="text-xs font-bold text-slate-800">SUPER_ADMIN (Akses Semua Aplikasi &amp; Multi-Site)</span>
             </label>
 
             <div id="role-apps-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 ${parsed.isSuperAdmin ? 'opacity-50 pointer-events-none' : ''}">
@@ -926,9 +963,13 @@
         });
 
         document.getElementById('role-super-admin').addEventListener('change', (e) => {
+          const checked = e.target.checked;
           const grid = document.getElementById('role-apps-grid');
-          grid.classList.toggle('opacity-50', e.target.checked);
-          grid.classList.toggle('pointer-events-none', e.target.checked);
+          grid.classList.toggle('opacity-50', checked);
+          grid.classList.toggle('pointer-events-none', checked);
+          grid.querySelectorAll('.role-app-select').forEach((sel) => {
+            sel.disabled = checked;
+          });
         });
       } else {
         userWrap.classList.add('hidden');
@@ -973,7 +1014,11 @@
               return lvl !== 'NONE' ? `${app}:${lvl}` : null;
             })
             .filter(Boolean);
-          payload.role = parts.length > 0 ? parts.join(',') : 'VIEWER';
+          if (parts.length === 0) {
+            showToast('Pilih minimal satu akses aplikasi atau aktifkan SUPER_ADMIN.', 'error');
+            return;
+          }
+          payload.role = parts.join(',');
         }
       }
 
