@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AP Systems — DB Monitor</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -151,6 +152,20 @@
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
             </svg>
             <span id="label-theme" class="hidden sm:inline">Gelap</span>
+          </button>
+
+          <button
+            id="btn-open-backup"
+            type="button"
+            class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition flex items-center gap-1.5"
+            title="Download Backup Database"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span class="hidden sm:inline">Backup</span>
           </button>
 
           <button
@@ -330,6 +345,109 @@
           </div>
         </section>
       </main>
+    </div>
+  </div>
+
+  <!-- Modal Download Backup -->
+  <div id="backup-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Download Backup</h3>
+            <p class="text-[11px] text-slate-500">Aman untuk Free Tier (orkestrasi per tabel dari browser)</p>
+          </div>
+        </div>
+        <button type="button" id="btn-close-backup" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg disabled:opacity-40 disabled:pointer-events-none">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Tab Switcher -->
+      <div class="px-6 pt-4">
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100">
+          <button type="button" id="tab-backup-full" class="backup-tab-btn px-3 py-2 text-xs font-semibold rounded-lg bg-white text-blue-700 shadow-xs transition">
+            Full Backup (Semua Tabel)
+          </button>
+          <button type="button" id="tab-backup-single" class="backup-tab-btn px-3 py-2 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+            Tabel Saat Ini
+          </button>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <!-- Mode 1: Full Backup -->
+        <div id="panel-backup-full" class="space-y-4">
+          <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+            <input type="checkbox" id="backup-full-deleted" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+            <span>Sertakan data terhapus (<code class="text-[11px]">is_deleted = TRUE</code>)</span>
+          </label>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" id="btn-full-json" class="backup-action-btn px-4 py-3 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-semibold transition flex flex-col items-center gap-1 disabled:opacity-50 disabled:pointer-events-none">
+              <span>Full JSON (1 File Utuh)</span>
+              <span class="text-[10px] font-normal opacity-80">.json (metadata + semua tabel)</span>
+            </button>
+            <button type="button" id="btn-full-zip" class="backup-action-btn px-4 py-3 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition flex flex-col items-center gap-1 disabled:opacity-50 disabled:pointer-events-none">
+              <span>Full ZIP (Semua Tabel CSV)</span>
+              <span class="text-[10px] font-normal opacity-80">.zip (1 file .csv per tabel)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode 2: Tabel Saat Ini -->
+        <div id="panel-backup-single" class="hidden space-y-4">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[11px] font-semibold text-slate-500 uppercase">Tabel yang Dipilih</div>
+            <div id="backup-single-table-name" class="text-sm font-bold text-slate-900 mt-0.5">-</div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+              <input type="checkbox" id="backup-single-deleted" checked class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+              <span>Sertakan data terhapus (<code class="text-[11px]">is_deleted</code>)</span>
+            </label>
+            <label id="wrap-backup-single-site" class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
+              <input type="checkbox" id="backup-single-site" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+              <span id="label-backup-single-site">Ikuti filter Site saat ini</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" id="btn-single-csv" class="backup-action-btn px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition disabled:opacity-50 disabled:pointer-events-none">
+              Download CSV
+            </button>
+            <button type="button" id="btn-single-json" class="backup-action-btn px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition disabled:opacity-50 disabled:pointer-events-none">
+              Download JSON
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress & Ringkasan -->
+        <div id="backup-progress-box" class="hidden space-y-2 pt-3 border-t border-slate-200">
+          <div class="flex items-center justify-between text-xs">
+            <span id="backup-status-text" class="font-medium text-slate-700">Menyiapkan...</span>
+            <span id="backup-percent-text" class="font-bold text-blue-600">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="backup-progress-bar" class="h-full bg-blue-600 rounded-full transition-all duration-200" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div id="backup-summary-box" class="hidden space-y-2 pt-3 border-t border-slate-200 text-xs">
+          <div id="backup-summary-text" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-medium"></div>
+          <div id="backup-truncated-box" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1424,6 +1542,234 @@
       if (!btn) return;
       handleRowAction(btn.dataset.action, parseInt(btn.dataset.idx, 10));
     });
+
+    // =========================================================================
+    // Download Backup (Full & Per Tabel)
+    // =========================================================================
+    let isBackupRunning = false;
+
+    function triggerDownloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function setBackupBusy(busy) {
+      isBackupRunning = busy;
+      document.getElementById('btn-close-backup').disabled = busy;
+      document.querySelectorAll('.backup-action-btn, .backup-tab-btn').forEach((b) => {
+        b.disabled = busy;
+      });
+    }
+
+    function updateBackupProgress(current, total, text) {
+      const box = document.getElementById('backup-progress-box');
+      const bar = document.getElementById('backup-progress-bar');
+      const pctEl = document.getElementById('backup-percent-text');
+      const txtEl = document.getElementById('backup-status-text');
+      box.classList.remove('hidden');
+      const pct = total > 0 ? Math.round((current / total) * 100) : 0;
+      bar.style.width = `${pct}%`;
+      pctEl.textContent = `${pct}%`;
+      txtEl.textContent = text;
+    }
+
+    function switchBackupTab(tab) {
+      const isFull = tab === 'full';
+      document.getElementById('panel-backup-full').classList.toggle('hidden', !isFull);
+      document.getElementById('panel-backup-single').classList.toggle('hidden', isFull);
+      const btnFull = document.getElementById('tab-backup-full');
+      const btnSingle = document.getElementById('tab-backup-single');
+      btnFull.className = `backup-tab-btn px-3 py-2 text-xs font-semibold rounded-lg transition ${
+        isFull ? 'bg-white text-blue-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+      }`;
+      btnSingle.className = `backup-tab-btn px-3 py-2 text-xs font-semibold rounded-lg transition ${
+        !isFull ? 'bg-white text-blue-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+      }`;
+    }
+
+    function openBackupModal() {
+      const schema = state.activeGroup.schema;
+      const tbl = state.activeTable;
+      document.getElementById('backup-single-table-name').textContent = `${schema}.${tbl.table}`;
+
+      const siteChk = document.getElementById('backup-single-site');
+      const siteLbl = document.getElementById('label-backup-single-site');
+      if (tbl.hasSiteCode && state.siteCode) {
+        siteChk.disabled = false;
+        siteLbl.textContent = `Ikuti filter Site saat ini (${state.siteCode})`;
+      } else {
+        siteChk.checked = false;
+        siteChk.disabled = true;
+        siteLbl.textContent = tbl.hasSiteCode ? 'Ikuti filter Site saat ini (Semua Site)' : 'Tabel ini tidak memiliki filter Site';
+      }
+
+      document.getElementById('backup-progress-box').classList.add('hidden');
+      document.getElementById('backup-summary-box').classList.add('hidden');
+      document.getElementById('backup-truncated-box').classList.add('hidden');
+      switchBackupTab('full');
+      document.getElementById('backup-modal').classList.remove('hidden');
+    }
+
+    async function runFullBackup(format) {
+      if (isBackupRunning) return;
+      if (format === 'zip' && typeof JSZip === 'undefined') {
+        showToast('Library JSZip gagal dimuat dari CDN.', 'error');
+        return;
+      }
+
+      const includeDeleted = document.getElementById('backup-full-deleted').checked;
+      document.getElementById('backup-summary-box').classList.add('hidden');
+      document.getElementById('backup-truncated-box').classList.add('hidden');
+      setBackupBusy(true);
+
+      try {
+        updateBackupProgress(0, 1, 'Mengambil daftar tabel (manifest)...');
+        const manifest = await apiFetch('/api/export/manifest');
+        const tables = manifest.tables || [];
+        if (tables.length === 0) throw new Error('Daftar tabel backup kosong.');
+
+        const today = formatDateYmd(new Date());
+        const zip = format === 'zip' ? new JSZip() : null;
+        const jsonBundle = {
+          backup_at: new Date().toISOString(),
+          source: 'AP Systems DB Monitor',
+          include_deleted: includeDeleted,
+          tables: {},
+        };
+
+        let totalRows = 0;
+        const truncatedTables = [];
+
+        for (let i = 0; i < tables.length; i++) {
+          const t = tables[i];
+          updateBackupProgress(i, tables.length, `Membackup tabel ${i + 1}/${tables.length}: ${t.fullName}...`);
+
+          const qs = new URLSearchParams({
+            format: format === 'zip' ? 'csv' : 'json',
+            include_deleted: String(includeDeleted),
+          });
+          const res = await fetch(`${API_URL}/api/export/${t.schema}/${t.table}?${qs.toString()}`, {
+            headers: { 'X-API-Key': state.secretKey },
+          });
+          if (!res.ok) {
+            const errBody = await res.json().catch(() => ({}));
+            throw new Error(`Gagal backup ${t.fullName}: ${errBody.error || res.status}`);
+          }
+
+          const rowCount = parseInt(res.headers.get('X-Export-Row-Count') || '0', 10);
+          const isTruncated = res.headers.get('X-Export-Truncated') === 'true';
+          totalRows += rowCount;
+          if (isTruncated) truncatedTables.push(`${t.fullName} (${rowCount} baris)`);
+
+          if (format === 'zip') {
+            const csvText = await res.text();
+            zip.file(`${t.schema}_${t.table}.csv`, csvText);
+          } else {
+            const data = await res.json();
+            jsonBundle.tables[t.fullName] = data.data || [];
+          }
+        }
+
+        updateBackupProgress(tables.length, tables.length, 'Menyiapkan file unduhan...');
+
+        if (format === 'zip') {
+          const zipBlob = await zip.generateAsync({ type: 'blob' });
+          triggerDownloadBlob(zipBlob, `ap_systems_full_backup_${today}.zip`);
+        } else {
+          const jsonBlob = new Blob([JSON.stringify(jsonBundle, null, 2)], { type: 'application/json;charset=utf-8' });
+          triggerDownloadBlob(jsonBlob, `ap_systems_full_backup_${today}.json`);
+        }
+
+        document.getElementById('backup-summary-box').classList.remove('hidden');
+        document.getElementById('backup-summary-text').textContent =
+          `Backup selesai: ${tables.length} tabel, total ${totalRows.toLocaleString('id-ID')} baris berhasil diunduh.`;
+
+        if (truncatedTables.length > 0) {
+          const warnBox = document.getElementById('backup-truncated-box');
+          warnBox.classList.remove('hidden');
+          warnBox.innerHTML = `<strong>Peringatan batas 10.000 baris:</strong> Tabel berikut terpotong pada 10.000 baris pertama: ${escapeHtml(truncatedTables.join(', '))}.`;
+        }
+        showToast('Full backup berhasil diunduh.', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        setBackupBusy(false);
+      }
+    }
+
+    async function runSingleBackup(format) {
+      if (isBackupRunning) return;
+      const schema = state.activeGroup.schema;
+      const tbl = state.activeTable;
+      const includeDeleted = document.getElementById('backup-single-deleted').checked;
+      const useSite = document.getElementById('backup-single-site').checked && tbl.hasSiteCode && state.siteCode;
+      const today = formatDateYmd(new Date());
+
+      document.getElementById('backup-summary-box').classList.add('hidden');
+      document.getElementById('backup-truncated-box').classList.add('hidden');
+      setBackupBusy(true);
+
+      try {
+        updateBackupProgress(0, 1, `Mengunduh ${schema}.${tbl.table} (${format.toUpperCase()})...`);
+        const qs = new URLSearchParams({
+          format,
+          include_deleted: String(includeDeleted),
+        });
+        if (useSite) qs.set('site_code', state.siteCode);
+
+        const res = await fetch(`${API_URL}/api/export/${schema}/${tbl.table}?${qs.toString()}`, {
+          headers: { 'X-API-Key': state.secretKey },
+        });
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(errBody.error || `HTTP ${res.status}`);
+        }
+
+        const rowCount = parseInt(res.headers.get('X-Export-Row-Count') || '0', 10);
+        const isTruncated = res.headers.get('X-Export-Truncated') === 'true';
+
+        if (format === 'csv') {
+          const csvText = await res.text();
+          triggerDownloadBlob(new Blob([csvText], { type: 'text/csv;charset=utf-8' }), `backup_${schema}_${tbl.table}_${today}.csv`);
+        } else {
+          const data = await res.json();
+          triggerDownloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' }), `backup_${schema}_${tbl.table}_${today}.json`);
+        }
+
+        updateBackupProgress(1, 1, 'Selesai!');
+        document.getElementById('backup-summary-box').classList.remove('hidden');
+        document.getElementById('backup-summary-text').textContent =
+          `Backup ${schema}.${tbl.table} selesai: ${rowCount.toLocaleString('id-ID')} baris berhasil diunduh.`;
+
+        if (isTruncated) {
+          const warnBox = document.getElementById('backup-truncated-box');
+          warnBox.classList.remove('hidden');
+          warnBox.textContent = 'Peringatan: Data melebihi 10.000 baris dan terpotong pada 10.000 baris pertama.';
+        }
+        showToast(`Backup ${schema}.${tbl.table} berhasil.`, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        setBackupBusy(false);
+      }
+    }
+
+    document.getElementById('btn-open-backup').addEventListener('click', openBackupModal);
+    document.getElementById('btn-close-backup').addEventListener('click', () => {
+      if (!isBackupRunning) document.getElementById('backup-modal').classList.add('hidden');
+    });
+    document.getElementById('tab-backup-full').addEventListener('click', () => switchBackupTab('full'));
+    document.getElementById('tab-backup-single').addEventListener('click', () => switchBackupTab('single'));
+    document.getElementById('btn-full-json').addEventListener('click', () => runFullBackup('json'));
+    document.getElementById('btn-full-zip').addEventListener('click', () => runFullBackup('zip'));
+    document.getElementById('btn-single-csv').addEventListener('click', () => runSingleBackup('csv'));
+    document.getElementById('btn-single-json').addEventListener('click', () => runSingleBackup('json'));
 
     // =========================================================================
     // Theme (Light / Dark Mode)
